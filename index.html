@@ -1,0 +1,1746 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SalonPro POS & Agenda</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-soft: #f1f5f9;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #be185d;
+      --primary-hover: #9d174d;
+      --primary-soft: #fdf2f8;
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --warning: #d97706;
+      --warning-soft: #fffbeb;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --info: #2563eb;
+      --info-soft: #eff6ff;
+      --radius: 14px;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+    }
+
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 40px; }
+
+    /* Ocultar fondo detrás del modal principal */
+    body.admin-lock #appSalonView,
+    body.admin-lock #liveAlertBar {
+      display: none !important;
+    }
+
+    .live-alert-bar {
+      display: none;
+      background: linear-gradient(90deg, #be185d, #db2777);
+      color: #fff;
+      padding: 12px 20px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      box-shadow: 0 6px 20px rgba(190, 24, 93, 0.25);
+    }
+    .live-alert-bar.show { display: flex; }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-logo {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: var(--primary); color: #fff;
+      display: grid; place-items: center; font-weight: 700; font-size: 18px;
+    }
+    .brand h1 { margin: 0; font-size: 18px; line-height: 1.2; }
+    .brand small { color: var(--text-muted); font-size: 12px; }
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    nav {
+      display: flex; gap: 8px; padding: 10px 20px;
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+    }
+    .nav-btn {
+      border: 1px solid var(--border); background: var(--surface);
+      color: var(--text-muted); padding: 10px 15px; border-radius: 10px;
+      font-weight: 600; font-size: 14px; cursor: pointer; white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .nav-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .nav-btn.hidden-role { display: none; }
+
+    main { max-width: 1140px; margin: 20px auto; padding: 0 16px; }
+    .section { display: none; }
+    .section.active { display: block; }
+
+    .grid-2 { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 18px; }
+    @media (max-width: 820px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+    .card-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 14px; gap: 10px; flex-wrap: wrap;
+    }
+    .card-title { margin: 0; font-size: 16px; font-weight: 700; }
+
+    .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 10px; }
+    label { display: block; font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 4px; }
+    input, select, textarea {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border);
+      border-radius: 10px; font-size: 14px; background: #fff; color: var(--text);
+    }
+    input:focus, select:focus, textarea:focus { outline: 2px solid var(--primary-soft); border-color: var(--primary); }
+
+    .btn {
+      border: none; border-radius: 10px; padding: 10px 16px;
+      font-weight: 600; font-size: 14px; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: transform 0.15s ease, opacity 0.15s ease; text-decoration: none;
+    }
+    .btn:hover { opacity: 0.94; transform: translateY(-1px); }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-soft { background: var(--surface-soft); color: var(--text); border: 1px solid var(--border); }
+    .btn-wa { background: #16a34a; color: #fff; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+
+    .badge {
+      padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      display: inline-block;
+    }
+    .st-pendiente { background: var(--warning-soft); color: var(--warning); }
+    .st-ensilla { background: var(--info-soft); color: var(--info); }
+    .st-terminado { background: var(--success-soft); color: var(--success); }
+    .stock-ok { background: var(--success-soft); color: var(--success); }
+    .stock-low { background: var(--warning-soft); color: var(--warning); }
+    .stock-out { background: var(--danger-soft); color: var(--danger); }
+
+    .cita-item {
+      border: 1px solid var(--border); border-radius: 12px; padding: 14px;
+      margin-bottom: 10px; display: flex; justify-content: space-between;
+      align-items: center; gap: 12px; flex-wrap: wrap; background: #fff;
+    }
+    .cita-item.nueva-alerta { border-color: var(--primary); background: var(--primary-soft); }
+    .cita-hora {
+      font-size: 16px; font-weight: 800; color: var(--primary);
+      background: var(--primary-soft); padding: 8px 12px; border-radius: 10px;
+    }
+
+    .catalog-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px;
+    }
+    .catalog-item {
+      border: 1px solid var(--border); border-radius: 12px; padding: 12px;
+      background: #fff; cursor: pointer; text-align: left; transition: all 0.12s;
+    }
+    .catalog-item:hover:not(:disabled) { border-color: var(--primary); background: var(--primary-soft); }
+    .catalog-item:disabled { opacity: 0.55; cursor: not-allowed; }
+    .catalog-item .tag { font-size: 11px; color: var(--text-muted); text-transform: uppercase; }
+    .catalog-item .name { font-weight: 700; font-size: 14px; margin: 4px 0; }
+    .catalog-item .price { font-weight: 800; color: var(--primary); font-size: 15px; }
+    .catalog-item .stock-meta { font-size: 11px; margin-top: 6px; font-weight: 600; }
+
+    .cart-line {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 8px 0; border-bottom: 1px dashed var(--border); font-size: 14px;
+    }
+    .total-box {
+      background: var(--surface-soft); padding: 14px; border-radius: 12px;
+      display: flex; justify-content: space-between; align-items: center;
+      margin: 14px 0; font-size: 18px; font-weight: 800;
+    }
+
+    .clienta-card {
+      border: 1px solid var(--border); border-radius: 12px; padding: 14px;
+      margin-bottom: 12px; background: #fff;
+    }
+    .history-box { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border); font-size: 13px; }
+    .history-row {
+      background: var(--surface-soft); border-radius: 8px; padding: 8px 10px;
+      margin-top: 6px; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+    .kpi small { color: var(--text-muted); font-weight: 600; }
+    .kpi div { font-size: 24px; font-weight: 800; margin-top: 4px; color: var(--text); }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { text-align: left; padding: 10px; border-bottom: 1px solid var(--border); }
+    th { color: var(--text-muted); font-size: 12px; text-transform: uppercase; }
+    tr.venta-anulada td { opacity: 0.6; text-decoration: line-through; }
+    tr.venta-anulada td:last-child { text-decoration: none; opacity: 1; }
+
+    .colab-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .colab-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--surface-soft); border: 1px solid var(--border);
+      padding: 6px 10px; border-radius: 999px; font-size: 13px; font-weight: 600;
+    }
+    .colab-chip button {
+      border: none; background: transparent; color: var(--danger);
+      font-weight: 800; cursor: pointer; padding: 0 2px; font-size: 14px; line-height: 1;
+    }
+
+    .report-controls {
+      display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+    }
+
+    .app-footer {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 20px 16px 8px;
+    }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
+      display: none; align-items: center; justify-content: center;
+      padding: 16px; z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    /* Fondo sólido moderno en movimiento continuo */
+    .modal-backdrop.modern-animated-bg {
+      background: linear-gradient(125deg, #090d16, #6d103e, #1d4ed8, #4c1d95, #be185d);
+      background-size: 320% 320%;
+      animation: modernBgShift 7s ease-in-out infinite;
+    }
+    .modal-backdrop.modern-animated-bg::before {
+      content: "";
+      position: fixed;
+      inset: -25%;
+      background: radial-gradient(circle at 20% 25%, rgba(236, 72, 153, 0.35), transparent 42%),
+                  radial-gradient(circle at 80% 75%, rgba(59, 130, 246, 0.35), transparent 45%);
+      animation: ambientAuraDrift 8s ease-in-out infinite alternate;
+      pointer-events: none;
+      z-index: 0;
+    }
+    @keyframes modernBgShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    @keyframes ambientAuraDrift {
+      from { transform: translate(-3%, -2%) scale(1); }
+      to { transform: translate(3%, 2%) scale(1.08); }
+    }
+
+    .modal-card {
+      position: relative;
+      z-index: 1;
+      width: 100%; max-width: 430px; background: var(--surface);
+      border-radius: 20px; padding: 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+    .modal-backdrop.modern-animated-bg .modal-card {
+      background: rgba(255, 255, 255, 0.97);
+      backdrop-filter: blur(12px);
+      animation: modalCardPop 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    @keyframes modalCardPop {
+      from { opacity: 0; transform: translateY(14px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .modal-card.centered { text-align: center; max-width: 390px; }
+    .modal-card h2 { margin: 0 0 6px; font-size: 20px; }
+    .modal-card p { margin: 0 0 14px; font-size: 13px; color: var(--text-muted); }
+    .pin-input {
+      text-align: center; font-size: 22px; letter-spacing: 8px;
+      font-weight: 800; border: 2px solid var(--primary); margin-bottom: 12px;
+      transition: box-shadow 0.2s ease, transform 0.2s ease;
+    }
+    .pin-input:focus {
+      transform: scale(1.02);
+      box-shadow: 0 0 0 4px rgba(190, 24, 93, 0.16);
+    }
+    .modal-actions { display: flex; flex-direction: column; gap: 8px; }
+    .modal-error { color: var(--danger); font-size: 12px; font-weight: 700; min-height: 18px; margin-bottom: 8px; }
+    .modal-footer-note { margin-top: 14px; font-size: 11px; color: var(--text-muted); text-align: center; font-weight: 600; }
+
+    .booking-page { max-width: 520px; margin: 28px auto; padding: 0 16px; }
+    .booking-hero {
+      background: linear-gradient(135deg, #be185d, #9d174d);
+      color: #fff; border-radius: 18px; padding: 22px; margin-bottom: 16px;
+    }
+    .booking-hero h1 { margin: 0 0 6px; font-size: 22px; }
+    .booking-hero p { margin: 0; font-size: 14px; opacity: 0.92; }
+  </style>
+</head>
+<body>
+
+<div class="live-alert-bar" id="liveAlertBar">
+  <div>
+    <strong>🔔 Nueva reserva recibida:</strong>
+    <span id="liveAlertText"></span>
+  </div>
+  <div style="display:flex; gap:8px;">
+    <button type="button" class="btn btn-sm" style="background:#fff; color:var(--primary);" onclick="verAlertaEnAgenda()">Ver en Agenda</button>
+    <button type="button" class="btn btn-sm" style="background:rgba(255,255,255,0.2); color:#fff;" onclick="cerrarAlertaBar()">Cerrar</button>
+  </div>
+</div>
+
+<div id="appSalonView">
+  <header>
+    <div class="brand">
+      <div class="brand-logo" id="salonLogo">S</div>
+      <div>
+        <h1 id="salonTitle">Estudio & Salón</h1>
+        <small id="todayLabel">Agenda y Punto de Venta</small>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <span class="badge st-ensilla" id="badgeRolActual">Modo Colaboradora</span>
+      <button type="button" class="btn btn-wa btn-sm" onclick="abrirModalEnlaceCliente()">📲 Link Reserva WhatsApp</button>
+      <button type="button" class="btn btn-soft btn-sm" id="btnCambiarPin" style="display:none;" onclick="cambiarPinAdmin()">Cambiar PIN</button>
+      <button type="button" class="btn btn-soft btn-sm" id="btnPersonalizar" style="display:none;" onclick="editarNombreSalon()">Nombre salón</button>
+    </div>
+  </header>
+
+  <nav>
+    <button class="nav-btn active" data-tab="agenda" onclick="showTab('agenda', this)">Agenda</button>
+    <button class="nav-btn" data-tab="ventas" onclick="showTab('ventas', this)">Ventas</button>
+    <button class="nav-btn" data-tab="clientas" onclick="showTab('clientas', this)">Clientas</button>
+    <button class="nav-btn hidden-role" data-tab="productos" id="navProductos" onclick="showTab('productos', this)">Productos</button>
+    <button class="nav-btn hidden-role" data-tab="servicios" id="navServicios" onclick="showTab('servicios', this)">Servicios</button>
+    <button class="nav-btn hidden-role" data-tab="reportes" id="navReportes" onclick="showTab('reportes', this)">Reportes</button>
+  </nav>
+
+  <main>
+    <!-- AGENDA -->
+    <section id="tab-agenda" class="section active">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Citas del día <span class="badge st-pendiente" id="badgeAlertasPendientes" style="display:none;">0 nuevas</span></h2>
+            <div style="display:flex; gap:8px; align-items:center;">
+              <button type="button" class="btn btn-soft btn-sm" onclick="probarAlertaDemo()">Probar alerta</button>
+              <input type="date" id="filtroFecha" style="width:auto;" onchange="renderCitas()" />
+            </div>
+          </div>
+          <div id="listaCitas"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h2 class="card-title">Nueva Cita</h2></div>
+          <form onsubmit="guardarCita(event)">
+            <div class="form-row">
+              <div>
+                <label>Clienta</label>
+                <input type="text" id="citaClienta" required placeholder="Nombre de la clienta" list="sugerenciaClientas" />
+                <datalist id="sugerenciaClientas"></datalist>
+              </div>
+              <div>
+                <label>WhatsApp (8 dígitos)</label>
+                <input type="tel" id="citaTel" placeholder="Ej. 45011153" />
+              </div>
+            </div>
+            <div class="form-row">
+              <div>
+                <label>Fecha</label>
+                <input type="date" id="citaFecha" required />
+              </div>
+              <div>
+                <label>Hora</label>
+                <input type="time" id="citaHora" required value="10:00" />
+              </div>
+            </div>
+            <div class="form-row">
+              <div>
+                <label>Servicio (enlazado con Servicios)</label>
+                <select id="citaServicio" onchange="sincronizarColaboradoraCita()"></select>
+              </div>
+              <div>
+                <label>Colaboradora que lo realizará</label>
+                <select id="citaEstilista" required></select>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%; margin-top:6px;">+ Agendar Cita</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- VENTAS (SELECTOR EXCLUSIVO: SERVICIOS O PRODUCTOS) -->
+    <section id="tab-ventas" class="section">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Catálogo de Venta</h2>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <div>
+                <label style="margin-bottom:2px;">Mostrar en venta</label>
+                <select id="selectorTipoVenta" style="width:auto; font-weight:700;" onchange="renderCatalogoVentas()">
+                  <option value="Servicio">Servicios</option>
+                  <option value="Producto">Productos</option>
+                </select>
+              </div>
+              <div>
+                <label style="margin-bottom:2px;">Buscar</label>
+                <input type="text" id="buscarItemVenta" placeholder="Filtrar..." style="width:155px;" oninput="renderCatalogoVentas()" />
+              </div>
+            </div>
+          </div>
+          <div class="catalog-grid" id="catalogoVentas"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Ticket de Venta</h2>
+            <button class="btn btn-soft btn-sm" onclick="limpiarCarrito()">Limpiar</button>
+          </div>
+          <div class="form-row">
+            <div>
+              <label>Clienta</label>
+              <input type="text" id="posClienta" placeholder="Clienta general" list="sugerenciaClientas" />
+            </div>
+            <div>
+              <label>Colaboradora</label>
+              <select id="posEstilista"></select>
+            </div>
+          </div>
+          <div style="margin-bottom:10px;">
+            <label>Fórmula / Nota de la visita</label>
+            <input type="text" id="posNotaVisita" placeholder="Ej. Tinte 7.1 + 20 vol" />
+          </div>
+          <div id="carritoLista" style="min-height:95px; margin-top:8px;"></div>
+          <div class="total-box">
+            <span>Total a cobrar</span>
+            <span id="posTotal">Q 0.00</span>
+          </div>
+          <div class="form-row">
+            <div>
+              <label>Método de pago</label>
+              <select id="posMetodo">
+                <option value="Efectivo">Efectivo</option>
+                <option value="Transferencia">Transferencia</option>
+                <option value="Tarjeta / POS">Tarjeta / POS</option>
+              </select>
+            </div>
+          </div>
+          <button type="button" class="btn btn-success" style="width:100%; font-size:16px; padding:13px;" onclick="registrarCobro()">Confirmar Venta</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- CLIENTAS -->
+    <section id="tab-clientas" class="section">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Directorio, Fórmulas e Historial</h2>
+            <input type="text" id="buscarClienta" placeholder="Buscar clienta..." style="width:200px;" oninput="renderClientas()" />
+          </div>
+          <div id="listaClientas"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h2 class="card-title">Guardar / Actualizar Clienta</h2></div>
+          <form onsubmit="guardarClienta(event)">
+            <div class="form-row">
+              <div>
+                <label>Nombre completo</label>
+                <input type="text" id="cliNombre" required />
+              </div>
+              <div>
+                <label>Teléfono / WhatsApp</label>
+                <input type="tel" id="cliTel" />
+              </div>
+            </div>
+            <div style="margin-bottom:10px;">
+              <label>Fórmula base / Alergias / Preferencias</label>
+              <textarea id="cliNotas" rows="3" placeholder="Ej. Tinte 7.1 + peróxido 20 vol."></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%;">Guardar Ficha</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- PESTAÑA ÚNICA: PRODUCTOS -->
+    <section id="tab-productos" class="section">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title" id="tituloFormProducto">Nuevo Producto</h2>
+            <button type="button" class="btn btn-soft btn-sm" id="btnCancelarEdicionProd" style="display:none;" onclick="cancelarEdicionProducto()">Cancelar edición</button>
+          </div>
+          <form onsubmit="guardarProducto(event)">
+            <input type="hidden" id="prodEditId" />
+            <div class="form-row">
+              <div>
+                <label>Nombre del producto</label>
+                <input type="text" id="prodNombre" required placeholder="Ej. Shampoo sin sal" />
+              </div>
+              <div>
+                <label>Precio de venta (Q)</label>
+                <input type="number" id="prodPrecio" step="0.01" min="0" required placeholder="110.00" />
+              </div>
+            </div>
+            <div class="form-row">
+              <div>
+                <label>Stock disponible (unidades)</label>
+                <input type="number" id="prodStock" min="0" required value="10" />
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%;" id="btnGuardarProducto">+ Guardar Producto</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Productos en Inventario</h2>
+            <span class="badge stock-low" id="badgeStockBajoProd">0 stock bajo</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Producto</th><th>Stock</th><th>Precio</th><th>Acciones</th></tr></thead>
+              <tbody id="tablaProductos"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PESTAÑA ÚNICA: SERVICIOS + COLABORADORAS -->
+    <section id="tab-servicios" class="section">
+      <div class="grid-2">
+        <div>
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title" id="tituloFormServicio">Nuevo Servicio</h2>
+              <button type="button" class="btn btn-soft btn-sm" id="btnCancelarEdicionServ" style="display:none;" onclick="cancelarEdicionServicio()">Cancelar edición</button>
+            </div>
+            <form onsubmit="guardarServicio(event)">
+              <input type="hidden" id="servEditId" />
+              <div class="form-row">
+                <div>
+                  <label>Nombre del servicio</label>
+                  <input type="text" id="servNombre" required placeholder="Ej. Tinte completo" />
+                </div>
+                <div>
+                  <label>Precio (Q)</label>
+                  <input type="number" id="servPrecio" step="0.01" min="0" required placeholder="220.00" />
+                </div>
+              </div>
+              <div class="form-row">
+                <div>
+                  <label>Colaboradora asignada al servicio</label>
+                  <select id="servColaboradora" required></select>
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary" style="width:100%;" id="btnGuardarServicio">+ Guardar Servicio</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Administrar Colaboradoras</h2>
+            </div>
+            <form onsubmit="agregarColaboradora(event)">
+              <div class="form-row">
+                <div>
+                  <label>Nombre de la colaboradora</label>
+                  <input type="text" id="nuevaColabNombre" required placeholder="Ej. Sofía" />
+                </div>
+                <div style="display:flex; align-items:flex-end;">
+                  <button type="submit" class="btn btn-primary" style="width:100%;">+ Agregar</button>
+                </div>
+              </div>
+            </form>
+            <div class="colab-chips" id="listaChipsColaboradoras"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h2 class="card-title">Servicios y Asignación</h2></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Servicio</th><th>Asignada</th><th>Precio</th><th>Acciones</th></tr></thead>
+              <tbody id="tablaServicios"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PESTAÑA EXCLUSIVA ADMIN: REPORTES -->
+    <section id="tab-reportes" class="section">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Reportes de Caja y Ventas</h2>
+          <div class="report-controls">
+            <select id="tipoFiltroReporte" style="width:auto; font-weight:700;" onchange="cambiarTipoFiltroReporte()">
+              <option value="dia">Por Día</option>
+              <option value="mes">Por Mes</option>
+            </select>
+            <input type="date" id="fechaReporte" style="width:auto;" onchange="renderReportes()" />
+            <input type="month" id="mesReporte" style="width:auto; display:none;" onchange="renderReportes()" />
+            <button type="button" class="btn btn-wa btn-sm" onclick="enviarReporteWhatsApp()">📲 Enviar Reporte por WhatsApp</button>
+          </div>
+        </div>
+        <div class="kpi-grid" id="kpisReportes"></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><h2 class="card-title" id="tituloTablaVentasReporte">Ventas del Período</h2></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Fecha/Hora</th><th>Clienta</th><th>Colaboradora</th><th>Detalle</th><th>Método</th><th>Total</th><th>Acción</th></tr></thead>
+              <tbody id="tablaReportesVentas"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h2 class="card-title">Resumen por Colaboradora</h2></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Colaboradora</th><th>Tickets</th><th>Total Generado</th></tr></thead>
+              <tbody id="tablaReportesColaboradoras"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="app-footer">Propiedad de OSMOTEC Los Amates 2027</footer>
+  </main>
+</div>
+
+<!-- VISTA CLIENTE (?reservar=1) -->
+<div class="booking-page" id="clienteBookingView" style="display:none;">
+  <div class="booking-hero">
+    <h1 id="bkSalonTitle">Reserva tu Cita</h1>
+    <p>Elige tu servicio, fecha y hora. Al enviar, guardamos tu solicitud y abrimos WhatsApp para confirmar.</p>
+  </div>
+
+  <div class="card">
+    <form onsubmit="enviarReservaCliente(event)">
+      <div class="form-row">
+        <div>
+          <label>Tu nombre</label>
+          <input type="text" id="bkNombre" required placeholder="Ej. Sofía López" />
+        </div>
+        <div>
+          <label>Tu WhatsApp (8 dígitos)</label>
+          <input type="tel" id="bkTel" required placeholder="Ej. 55123456" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div>
+          <label>Fecha deseada</label>
+          <input type="date" id="bkFecha" required />
+        </div>
+        <div>
+          <label>Hora deseada</label>
+          <input type="time" id="bkHora" required value="11:00" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div>
+          <label>Servicio</label>
+          <select id="bkServicio" onchange="sincronizarColaboradoraBooking()"></select>
+        </div>
+        <div>
+          <label>Colaboradora</label>
+          <select id="bkEstilista"></select>
+        </div>
+      </div>
+      <div style="margin-bottom:12px;">
+        <label>Nota adicional (opcional)</label>
+        <input type="text" id="bkNota" placeholder="Ej. Retoque de raíz" />
+      </div>
+      <button type="submit" class="btn btn-wa" style="width:100%; font-size:16px; padding:13px;">
+        Reservar y Confirmar por WhatsApp
+      </button>
+    </form>
+    <div id="bkConfirmBox" style="display:none; margin-top:14px; padding:12px; border-radius:10px; background:var(--success-soft); color:var(--success); font-size:13px; font-weight:600;"></div>
+  </div>
+  <footer class="app-footer">Propiedad de OSMOTEC Los Amates 2027</footer>
+</div>
+
+<!-- MODAL ENLACE WHATSAPP -->
+<div class="modal-backdrop" id="modalEnlaceCliente" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <h2>📲 Reserva por Link y WhatsApp</h2>
+    <p>Configura el WhatsApp del salón y envía el enlace directo de reserva a tu clienta.</p>
+    <div style="margin-bottom:10px;">
+      <label>WhatsApp del Salón (8 dígitos Guatemala)</label>
+      <input type="tel" id="inputWaSalon" placeholder="Ej. 45011153" />
+    </div>
+    <div style="margin-bottom:10px;">
+      <label>WhatsApp de la clienta (opcional)</label>
+      <input type="tel" id="inputWaClientaDestino" placeholder="Ej. 55123456" />
+    </div>
+    <div style="margin-bottom:12px;">
+      <label>Enlace de reserva para clientes</label>
+      <input type="text" id="inputLinkReserva" readonly />
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-primary" onclick="guardarWaYCopiarLink()">Guardar WhatsApp y Copiar Link</button>
+      <button type="button" class="btn btn-wa" onclick="enviarLinkPorWhatsApp()">Enviar Link por WhatsApp</button>
+      <a class="btn btn-soft" id="btnAbrirVistaPreviaReserva" href="?reservar=1" target="_blank">Abrir vista de reserva cliente</a>
+      <button type="button" class="btn btn-soft" onclick="cerrarModalEnlaceCliente()">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL ADMIN -->
+<div class="modal-backdrop modern-animated-bg" id="modalAdmin" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle">
+  <div class="modal-card centered">
+    <h2 id="adminModalTitle">✨ Seguridad Admin</h2>
+    <p id="adminPinHint">Ingrese PIN de Administrador (Predeterminado: 1234)</p>
+    <input
+      type="password"
+      id="inputPinAdmin"
+      class="pin-input"
+      maxlength="8"
+      inputmode="numeric"
+      placeholder="••••"
+      onkeydown="if(event.key==='Enter') validarPinAdmin()"
+    />
+    <div class="modal-error" id="adminError"></div>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-primary" style="background:linear-gradient(135deg,#2563eb,#1d4ed8);" onclick="validarPinAdmin()">Ingresar a Admin</button>
+      <button type="button" class="btn btn-soft" onclick="continuarComoColaboradora()">Continuar como Colaboradora</button>
+    </div>
+    <div class="modal-footer-note">Propiedad de OSMOTEC Los Amates 2027</div>
+  </div>
+</div>
+
+<script>
+  const STORAGE_KEY = 'salon_app_v15';
+  const hoyISO = new Date().toISOString().split('T')[0];
+  const mesActualISO = hoyISO.slice(0, 7);
+
+  let db = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
+    salonName: 'Estudio & Salón',
+    salonWhatsApp: '',
+    adminPin: '1234',
+    rolActivo: 'colaboradora',
+    colaboradoras: [
+      { id: 101, nombre: 'Colaboradora 1' },
+      { id: 102, nombre: 'Colaboradora 2' }
+    ],
+    catalogo: [
+      { id: 1, nombre: 'Corte de dama', tipo: 'Servicio', precio: 60, stock: null, colaboradoraId: 101 },
+      { id: 2, nombre: 'Secado y planchado', tipo: 'Servicio', precio: 75, stock: null, colaboradoraId: 101 },
+      { id: 3, nombre: 'Tinte completo', tipo: 'Servicio', precio: 220, stock: null, colaboradoraId: 102 },
+      { id: 4, nombre: 'Manicure semipermanente', tipo: 'Servicio', precio: 90, stock: null, colaboradoraId: 102 },
+      { id: 5, nombre: 'Alisado keratina', tipo: 'Servicio', precio: 350, stock: null, colaboradoraId: 101 },
+      { id: 6, nombre: 'Shampoo sin sal', tipo: 'Producto', precio: 110, stock: 8, colaboradoraId: null },
+      { id: 7, nombre: 'Ampolla capilar', tipo: 'Producto', precio: 35, stock: 3, colaboradoraId: null }
+    ],
+    citas: [],
+    ventas: [],
+    clientas: []
+  };
+
+  if (!Array.isArray(db.colaboradoras) || !db.colaboradoras.length) {
+    db.colaboradoras = [{ id: 101, nombre: 'Colaboradora 1' }];
+  }
+
+  let carrito = [];
+  let alertaActualCita = null;
+
+  function saveDB() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+  }
+
+  function obtenerNombreColaboradora(id) {
+    const col = db.colaboradoras.find(c => c.id === Number(id));
+    if (col) return col.nombre;
+    return db.colaboradoras[0]?.nombre || 'Colaboradora 1';
+  }
+
+  function poblarSelectColaboradoras(selectEl, seleccionadoId) {
+    if (!selectEl) return;
+    selectEl.innerHTML = db.colaboradoras
+      .map(c => `<option value="${c.id}">${c.nombre}</option>`)
+      .join('');
+    if (seleccionadoId && db.colaboradoras.some(c => c.id === Number(seleccionadoId))) {
+      selectEl.value = String(seleccionadoId);
+    } else if (db.colaboradoras[0]) {
+      selectEl.value = String(db.colaboradoras[0].id);
+    }
+  }
+
+  function sonarAlerta() {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(740, ctx.currentTime);
+      osc.frequency.setValueAtTime(980, ctx.currentTime + 0.12);
+      gain.gain.setValueAtTime(0.08, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.35);
+    } catch (_) {}
+  }
+
+  function dispararAlertaReserva(cita) {
+    alertaActualCita = cita;
+    document.getElementById('liveAlertText').textContent =
+      `${cita.clienta} reservó ${cita.servicioNombre} para ${cita.fecha} a las ${cita.hora}`;
+    document.getElementById('liveAlertBar').classList.add('show');
+    sonarAlerta();
+  }
+
+  function cerrarAlertaBar() {
+    document.getElementById('liveAlertBar').classList.remove('show');
+  }
+
+  function verAlertaEnAgenda() {
+    if (!alertaActualCita) return;
+    document.getElementById('filtroFecha').value = alertaActualCita.fecha;
+    alertaActualCita.noLeida = false;
+    saveDB();
+    cerrarAlertaBar();
+    showTab('agenda', document.querySelector('.nav-btn[data-tab="agenda"]'));
+  }
+
+  function probarAlertaDemo() {
+    const serv = db.catalogo.find(i => i.tipo === 'Servicio') || { id: 1, nombre: 'Servicio', colaboradoraId: db.colaboradoras[0]?.id };
+    const demo = {
+      id: Date.now(),
+      clienta: 'Valeria Gómez (Demo)',
+      tel: '55123456',
+      fecha: document.getElementById('filtroFecha').value || hoyISO,
+      hora: '14:30',
+      servicioId: serv.id,
+      servicioNombre: serv.nombre,
+      estilista: obtenerNombreColaboradora(serv.colaboradoraId),
+      estado: 'Pendiente',
+      origen: 'WhatsApp Link',
+      noLeida: true
+    };
+    db.citas.push(demo);
+    saveDB();
+    renderCitas();
+    dispararAlertaReserva(demo);
+  }
+
+  const params = new URLSearchParams(window.location.search);
+  const esModoReservaCliente = params.get('reservar') === '1';
+
+  if (esModoReservaCliente) {
+    document.getElementById('appSalonView').style.display = 'none';
+    document.getElementById('clienteBookingView').style.display = 'block';
+    document.getElementById('bkSalonTitle').textContent = `${db.salonName} · Reservar Cita`;
+    document.getElementById('bkFecha').value = hoyISO;
+    const serviciosBk = db.catalogo.filter(i => i.tipo === 'Servicio');
+    document.getElementById('bkServicio').innerHTML = serviciosBk
+      .map(s => `<option value="${s.id}">${s.nombre} (Q ${s.precio})</option>`).join('');
+    poblarSelectColaboradoras(document.getElementById('bkEstilista'), serviciosBk[0]?.colaboradoraId);
+  } else {
+    document.getElementById('filtroFecha').value = hoyISO;
+    document.getElementById('citaFecha').value = hoyISO;
+    document.getElementById('fechaReporte').value = hoyISO;
+    document.getElementById('mesReporte').value = mesActualISO;
+    document.getElementById('todayLabel').textContent = new Date().toLocaleDateString('es-GT', { weekday: 'long', day: 'numeric', month: 'long' });
+    actualizarHeader();
+    aplicarRolUI();
+    renderAll();
+
+    abrirModalAdmin();
+
+    window.addEventListener('storage', (ev) => {
+      if (ev.key === STORAGE_KEY && ev.newValue) {
+        const previoCount = db.citas.length;
+        db = JSON.parse(ev.newValue);
+        renderAll();
+        if (db.citas.length > previoCount) {
+          const ultima = db.citas[db.citas.length - 1];
+          if (ultima && ultima.noLeida) dispararAlertaReserva(ultima);
+        }
+      }
+    });
+  }
+
+  function sincronizarColaboradoraBooking() {
+    const servId = Number(document.getElementById('bkServicio').value);
+    const servObj = db.catalogo.find(c => c.id === servId);
+    if (servObj?.colaboradoraId) {
+      poblarSelectColaboradoras(document.getElementById('bkEstilista'), servObj.colaboradoraId);
+    }
+  }
+
+  function getBookingUrl() {
+    const base = window.location.href.split('?')[0];
+    return `${base}?reservar=1`;
+  }
+
+  function abrirModalEnlaceCliente() {
+    document.getElementById('inputWaSalon').value = db.salonWhatsApp || '';
+    document.getElementById('inputLinkReserva').value = getBookingUrl();
+    document.getElementById('btnAbrirVistaPreviaReserva').href = getBookingUrl();
+    document.getElementById('modalEnlaceCliente').classList.add('open');
+  }
+
+  function cerrarModalEnlaceCliente() {
+    document.getElementById('modalEnlaceCliente').classList.remove('open');
+  }
+
+  function guardarWaYCopiarLink() {
+    db.salonWhatsApp = document.getElementById('inputWaSalon').value.replace(/\D/g, '');
+    saveDB();
+    navigator.clipboard?.writeText(getBookingUrl()).catch(() => {});
+    alert('WhatsApp guardado y enlace de reserva copiado.');
+  }
+
+  function enviarLinkPorWhatsApp() {
+    db.salonWhatsApp = document.getElementById('inputWaSalon').value.replace(/\D/g, '');
+    saveDB();
+    const destino = document.getElementById('inputWaClientaDestino').value.replace(/\D/g, '');
+    const texto = encodeURIComponent(`Hola ✨ Agenda tu cita en ${db.salonName} desde este enlace: ${getBookingUrl()}`);
+    const urlWa = destino ? `https://wa.me/502${destino}?text=${texto}` : `https://wa.me/?text=${texto}`;
+    window.open(urlWa, '_blank');
+  }
+
+  function enviarReservaCliente(e) {
+    e.preventDefault();
+    const servicioId = Number(document.getElementById('bkServicio').value);
+    const servObj = db.catalogo.find(c => c.id === servicioId);
+    const nombre = document.getElementById('bkNombre').value.trim();
+    const tel = document.getElementById('bkTel').value.trim();
+    const fecha = document.getElementById('bkFecha').value;
+    const hora = document.getElementById('bkHora').value;
+    const estilista = obtenerNombreColaboradora(document.getElementById('bkEstilista').value);
+    const nota = document.getElementById('bkNota').value.trim();
+    const servicioNombre = servObj ? servObj.nombre : 'Servicio';
+
+    const nuevaCita = {
+      id: Date.now(), clienta: nombre, tel, fecha, hora,
+      servicioId, servicioNombre, estilista, nota,
+      estado: 'Pendiente', origen: 'Link Cliente', noLeida: true
+    };
+    db.citas.push(nuevaCita);
+    saveDB();
+
+    const box = document.getElementById('bkConfirmBox');
+    box.style.display = 'block';
+    box.textContent = `¡Listo, ${nombre}! Tu cita para ${servicioNombre} con ${estilista} el ${fecha} a las ${hora} quedó registrada en la agenda.`;
+
+    const waDestino = (db.salonWhatsApp || '').replace(/\D/g, '');
+    const msg = encodeURIComponent(
+      `Hola ${db.salonName}, solicito cita:\n• Clienta: ${nombre}\n• Tel: ${tel}\n• Servicio: ${servicioNombre}\n• Colaboradora: ${estilista}\n• Fecha: ${fecha} a las ${hora}${nota ? `\n• Nota: ${nota}` : ''}`
+    );
+    window.open(waDestino ? `https://wa.me/502${waDestino}?text=${msg}` : `https://wa.me/?text=${msg}`, '_blank');
+  }
+
+  // --- MODAL ADMIN ---
+  function abrirModalAdmin() {
+    document.getElementById('adminPinHint').textContent =
+      `Ingrese PIN de Administrador (Predeterminado: ${db.adminPin || '1234'})`;
+    document.getElementById('adminError').textContent = '';
+    const input = document.getElementById('inputPinAdmin');
+    input.value = '';
+    document.body.classList.add('admin-lock');
+    const modal = document.getElementById('modalAdmin');
+    modal.classList.add('open', 'modern-animated-bg');
+    setTimeout(() => input.focus(), 60);
+  }
+
+  function cerrarModalAdmin() {
+    document.body.classList.remove('admin-lock');
+    const modal = document.getElementById('modalAdmin');
+    modal.classList.remove('open');
+  }
+
+  function validarPinAdmin() {
+    const pinIngresado = document.getElementById('inputPinAdmin').value.trim();
+    if (pinIngresado === (db.adminPin || '1234')) {
+      db.rolActivo = 'duenio';
+      saveDB();
+      cerrarModalAdmin();
+      aplicarRolUI();
+      renderAll();
+    } else {
+      document.getElementById('adminError').textContent = 'PIN incorrecto. Intente de nuevo.';
+    }
+  }
+
+  function continuarComoColaboradora() {
+    db.rolActivo = 'colaboradora';
+    saveDB();
+    cerrarModalAdmin();
+    aplicarRolUI();
+    renderAll();
+  }
+
+  function cambiarPinAdmin() {
+    if (db.rolActivo !== 'duenio') return abrirModalAdmin();
+    const actual = prompt('Ingrese su PIN actual de Administrador:');
+    if (actual === null) return;
+    if (actual.trim() !== (db.adminPin || '1234')) return alert('PIN actual incorrecto.');
+    const nuevo = prompt('Ingrese el nuevo PIN de Administrador (mínimo 4 caracteres):');
+    if (!nuevo || nuevo.trim().length < 4) return alert('El PIN debe tener al menos 4 caracteres.');
+    db.adminPin = nuevo.trim();
+    saveDB();
+    alert('PIN actualizado.');
+  }
+
+  function aplicarRolUI() {
+    const esAdmin = db.rolActivo === 'duenio';
+    const badge = document.getElementById('badgeRolActual');
+    badge.textContent = esAdmin ? 'Modo Admin' : 'Modo Colaboradora';
+    badge.className = esAdmin ? 'badge st-terminado' : 'badge st-ensilla';
+
+    document.getElementById('btnCambiarPin').style.display = esAdmin ? 'inline-flex' : 'none';
+    document.getElementById('btnPersonalizar').style.display = esAdmin ? 'inline-flex' : 'none';
+
+    document.getElementById('navProductos').classList.toggle('hidden-role', !esAdmin);
+    document.getElementById('navServicios').classList.toggle('hidden-role', !esAdmin);
+    document.getElementById('navReportes').classList.toggle('hidden-role', !esAdmin);
+
+    const secActiva = document.querySelector('.section.active');
+    if (!esAdmin && secActiva && ['tab-productos', 'tab-servicios', 'tab-reportes'].includes(secActiva.id)) {
+      showTab('agenda', document.querySelector('.nav-btn[data-tab="agenda"]'));
+    }
+  }
+
+  function actualizarHeader() {
+    document.getElementById('salonTitle').textContent = db.salonName;
+    document.getElementById('salonLogo').textContent = db.salonName.charAt(0).toUpperCase();
+  }
+
+  function editarNombreSalon() {
+    if (db.rolActivo !== 'duenio') return abrirModalAdmin();
+    const nuevo = prompt('Nombre del salón de belleza:', db.salonName);
+    if (nuevo && nuevo.trim()) {
+      db.salonName = nuevo.trim();
+      saveDB();
+      actualizarHeader();
+    }
+  }
+
+  function showTab(tab, btn) {
+    if (['productos', 'servicios', 'reportes'].includes(tab) && db.rolActivo !== 'duenio') {
+      abrirModalAdmin();
+      return;
+    }
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + tab).classList.add('active');
+    if (btn) btn.classList.add('active');
+    renderAll();
+  }
+
+  // --- AGENDA ---
+  function sincronizarColaboradoraCita() {
+    const servicioId = Number(document.getElementById('citaServicio').value);
+    const servObj = db.catalogo.find(c => c.id === servicioId);
+    if (servObj?.colaboradoraId) {
+      poblarSelectColaboradoras(document.getElementById('citaEstilista'), servObj.colaboradoraId);
+    }
+  }
+
+  function guardarCita(e) {
+    e.preventDefault();
+    const servicioId = Number(document.getElementById('citaServicio').value);
+    const servObj = db.catalogo.find(c => c.id === servicioId);
+    const nombreColab = obtenerNombreColaboradora(document.getElementById('citaEstilista').value);
+    db.citas.push({
+      id: Date.now(),
+      clienta: document.getElementById('citaClienta').value.trim(),
+      tel: document.getElementById('citaTel').value.trim(),
+      fecha: document.getElementById('citaFecha').value,
+      hora: document.getElementById('citaHora').value,
+      servicioId,
+      servicioNombre: servObj ? servObj.nombre : 'Servicio',
+      estilista: nombreColab,
+      estado: 'Pendiente',
+      origen: 'Mostrador',
+      noLeida: false
+    });
+    saveDB();
+    e.target.reset();
+    document.getElementById('citaFecha').value = document.getElementById('filtroFecha').value;
+    document.getElementById('citaHora').value = '10:00';
+    renderAll();
+  }
+
+  function cambiarEstadoCita(id, estado) {
+    const cita = db.citas.find(c => c.id === id);
+    if (cita) {
+      cita.estado = estado;
+      cita.noLeida = false;
+      saveDB();
+      renderAll();
+    }
+  }
+
+  function cobrarDesdeCita(id) {
+    const cita = db.citas.find(c => c.id === id);
+    if (!cita) return;
+    cita.estado = 'Terminado';
+    cita.noLeida = false;
+    saveDB();
+    document.getElementById('posClienta').value = cita.clienta;
+    const colEncontrada = db.colaboradoras.find(c => c.nombre === cita.estilista);
+    poblarSelectColaboradoras(document.getElementById('posEstilista'), colEncontrada?.id);
+    document.getElementById('selectorTipoVenta').value = 'Servicio';
+    const item = db.catalogo.find(c => c.id === cita.servicioId);
+    carrito = item ? [{ id: item.id, nombre: item.nombre, tipo: item.tipo, precio: item.precio, qty: 1, colaboradoraId: item.colaboradoraId }] : [];
+    showTab('ventas', document.querySelector('.nav-btn[data-tab="ventas"]'));
+  }
+
+  function renderCitas() {
+    const fecha = document.getElementById('filtroFecha').value;
+    const lista = document.getElementById('listaCitas');
+    const noLeidas = db.citas.filter(c => c.noLeida).length;
+    const badgeNuevas = document.getElementById('badgeAlertasPendientes');
+    badgeNuevas.style.display = noLeidas > 0 ? 'inline-block' : 'none';
+    badgeNuevas.textContent = `${noLeidas} nueva(s)`;
+
+    const delDia = db.citas
+      .filter(c => c.fecha === fecha)
+      .sort((a, b) => a.hora.localeCompare(b.hora));
+
+    if (!delDia.length) {
+      lista.innerHTML = '<p style="color:var(--text-muted); text-align:center; padding:20px;">No hay citas programadas para esta fecha.</p>';
+      return;
+    }
+
+    lista.innerHTML = delDia.map(c => {
+      const badgeClass = c.estado === 'Pendiente' ? 'st-pendiente' : c.estado === 'En silla' ? 'st-ensilla' : 'st-terminado';
+      const telLimpio = c.tel.replace(/\D/g, '');
+      const waMsg = encodeURIComponent(`Hola ${c.clienta}, te confirmamos tu cita en ${db.salonName} para ${c.servicioNombre} con ${c.estilista} el ${c.fecha} a las ${c.hora}.`);
+      const waBtn = telLimpio ? `<a class="btn btn-wa btn-sm" target="_blank" href="https://wa.me/502${telLimpio}?text=${waMsg}">WhatsApp</a>` : '';
+      const origenTag = c.origen === 'Link Cliente' ? `<span class="badge st-pendiente">Reserva Web/WA</span>` : '';
+
+      return `
+        <div class="cita-item ${c.noLeida ? 'nueva-alerta' : ''}">
+          <div style="display:flex; align-items:center; gap:12px;">
+            <div class="cita-hora">${c.hora}</div>
+            <div>
+              <strong>${c.clienta}</strong> <span class="badge ${badgeClass}">${c.estado}</span> ${origenTag}<br/>
+              <small style="color:var(--text-muted);">${c.servicioNombre} · Colaboradora: ${c.estilista}${c.nota ? ` · Nota: ${c.nota}` : ''}</small>
+            </div>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            ${c.estado === 'Pendiente' ? `<button class="btn btn-soft btn-sm" onclick="cambiarEstadoCita(${c.id}, 'En silla')">Pasar a silla</button>` : ''}
+            <button class="btn btn-primary btn-sm" onclick="cobrarDesdeCita(${c.id})">Cobrar</button>
+            ${waBtn}
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  // --- VENTAS (SOLO SERVICIOS O SOLO PRODUCTOS SEGÚN SELECTOR) ---
+  function renderCatalogoVentas() {
+    const q = document.getElementById('buscarItemVenta').value.toLowerCase();
+    const tipoElegido = document.getElementById('selectorTipoVenta').value;
+    const cont = document.getElementById('catalogoVentas');
+
+    const filtrados = db.catalogo.filter(i =>
+      i.tipo === tipoElegido && i.nombre.toLowerCase().includes(q)
+    );
+
+    if (!filtrados.length) {
+      cont.innerHTML = `<p style="color:var(--text-muted);">No hay ${tipoElegido === 'Servicio' ? 'servicios' : 'productos'} disponibles.</p>`;
+      return;
+    }
+
+    cont.innerHTML = filtrados.map(i => {
+      let stockBadge = '';
+      let agotado = false;
+      if (i.tipo === 'Producto') {
+        const st = Number(i.stock ?? 0);
+        if (st <= 0) {
+          stockBadge = `<div class="stock-meta" style="color:var(--danger);">Agotado (0)</div>`;
+          agotado = true;
+        } else if (st <= 3) {
+          stockBadge = `<div class="stock-meta" style="color:var(--warning);">Stock bajo: ${st}</div>`;
+        } else {
+          stockBadge = `<div class="stock-meta" style="color:var(--success);">Stock: ${st}</div>`;
+        }
+      } else if (i.colaboradoraId) {
+        stockBadge = `<div class="stock-meta" style="color:var(--info);">Asig.: ${obtenerNombreColaboradora(i.colaboradoraId)}</div>`;
+      }
+
+      return `
+        <button type="button" class="catalog-item" ${agotado ? 'disabled' : ''} onclick="agregarAlCarrito(${i.id})">
+          <div class="tag">${i.tipo}</div>
+          <div class="name">${i.nombre}</div>
+          <div class="price">Q ${Number(i.precio).toFixed(2)}</div>
+          ${stockBadge}
+        </button>
+      `;
+    }).join('');
+  }
+
+  function agregarAlCarrito(id) {
+    const item = db.catalogo.find(i => i.id === id);
+    if (!item) return;
+    const existe = carrito.find(c => c.id === id);
+    const qtyNueva = (existe ? existe.qty : 0) + 1;
+
+    if (item.tipo === 'Producto' && qtyNueva > Number(item.stock ?? 0)) {
+      return alert(`Solo hay ${item.stock ?? 0} unidades disponibles de "${item.nombre}".`);
+    }
+
+    if (existe) existe.qty = qtyNueva;
+    else carrito.push({ id: item.id, nombre: item.nombre, tipo: item.tipo, precio: item.precio, qty: 1, colaboradoraId: item.colaboradoraId });
+
+    if (item.tipo === 'Servicio' && item.colaboradoraId && carrito.length === 1) {
+      poblarSelectColaboradoras(document.getElementById('posEstilista'), item.colaboradoraId);
+    }
+
+    renderCarrito();
+  }
+
+  function limpiarCarrito() {
+    carrito = [];
+    document.getElementById('posClienta').value = '';
+    document.getElementById('posNotaVisita').value = '';
+    renderCarrito();
+  }
+
+  function renderCarrito() {
+    const cont = document.getElementById('carritoLista');
+    if (!carrito.length) {
+      cont.innerHTML = '<p style="color:var(--text-muted); font-size:13px;">Toca un ítem para agregarlo al ticket.</p>';
+      document.getElementById('posTotal').textContent = 'Q 0.00';
+      return;
+    }
+    let total = 0;
+    cont.innerHTML = carrito.map((item, idx) => {
+      const sub = item.precio * item.qty;
+      total += sub;
+      return `
+        <div class="cart-line">
+          <div><strong>${item.qty}x</strong> ${item.nombre} <small style="color:var(--text-muted);">(${item.tipo})</small></div>
+          <div>
+            Q ${sub.toFixed(2)}
+            <button class="btn btn-soft btn-sm" style="margin-left:6px;" onclick="carrito.splice(${idx},1); renderCarrito();">×</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+    document.getElementById('posTotal').textContent = 'Q ' + total.toFixed(2);
+  }
+
+  function registrarCobro() {
+    if (!carrito.length) return alert('Agrega al menos un servicio o producto.');
+
+    for (const itemCarrito of carrito) {
+      if (itemCarrito.tipo === 'Producto') {
+        const prod = db.catalogo.find(c => c.id === itemCarrito.id);
+        if (prod) {
+          const actual = Number(prod.stock ?? 0);
+          if (itemCarrito.qty > actual) {
+            return alert(`Stock insuficiente para ${prod.nombre}. Disponible: ${actual}`);
+          }
+          prod.stock = actual - itemCarrito.qty;
+        }
+      }
+    }
+
+    const ventaId = Date.now();
+    const clientaNombre = document.getElementById('posClienta').value.trim() || 'Clienta general';
+    const estilistaNombre = obtenerNombreColaboradora(document.getElementById('posEstilista').value);
+    const notaVisita = document.getElementById('posNotaVisita').value.trim();
+    const total = carrito.reduce((acc, i) => acc + i.precio * i.qty, 0);
+    const resumenItems = carrito.map(i => `${i.qty}x ${i.nombre}`).join(', ');
+    const horaActual = new Date().toLocaleTimeString('es-GT', { hour: '2-digit', minute: '2-digit' });
+
+    db.ventas.push({
+      id: ventaId, fecha: hoyISO, hora: horaActual,
+      clienta: clientaNombre, estilista: estilistaNombre,
+      metodo: document.getElementById('posMetodo').value,
+      resumen: resumenItems, notaVisita, items: [...carrito], total,
+      anulada: false
+    });
+
+    if (clientaNombre.toLowerCase() !== 'clienta general') {
+      let ficha = db.clientas.find(c => c.nombre.toLowerCase() === clientaNombre.toLowerCase());
+      if (!ficha) {
+        ficha = { id: ventaId + 1, nombre: clientaNombre, tel: '', notas: '', visitas: [] };
+        db.clientas.push(ficha);
+      }
+      if (!Array.isArray(ficha.visitas)) ficha.visitas = [];
+      ficha.visitas.unshift({
+        ventaId, fecha: hoyISO, hora: horaActual, detalle: resumenItems,
+        estilista: estilistaNombre, nota: notaVisita, total
+      });
+    }
+
+    saveDB();
+    limpiarCarrito();
+    renderAll();
+    alert('Venta registrada, stock descontado e historial guardado.');
+  }
+
+  function anularVenta(ventaId) {
+    if (db.rolActivo !== 'duenio') return abrirModalAdmin();
+    const venta = db.ventas.find(v => v.id === ventaId);
+    if (!venta || venta.anulada) return;
+
+    if (!confirm(`¿Anular la venta de ${venta.clienta} por Q ${Number(venta.total).toFixed(2)}? Se devolverá el stock de productos.`)) {
+      return;
+    }
+
+    venta.anulada = true;
+    venta.horaAnulacion = new Date().toLocaleTimeString('es-GT', { hour: '2-digit', minute: '2-digit' });
+
+    if (Array.isArray(venta.items)) {
+      venta.items.forEach(item => {
+        if (item.tipo === 'Producto') {
+          const prod = db.catalogo.find(c => c.id === item.id);
+          if (prod) {
+            prod.stock = Number(prod.stock ?? 0) + Number(item.qty || 1);
+          }
+        }
+      });
+    }
+
+    db.clientas.forEach(cli => {
+      if (Array.isArray(cli.visitas)) {
+        cli.visitas = cli.visitas.filter(vis => vis.ventaId !== ventaId);
+      }
+    });
+
+    saveDB();
+    renderAll();
+    alert('Venta anulada y stock restaurado.');
+  }
+
+  // --- CLIENTAS ---
+  function guardarClienta(e) {
+    e.preventDefault();
+    const nombre = document.getElementById('cliNombre').value.trim();
+    const tel = document.getElementById('cliTel').value.trim();
+    const notas = document.getElementById('cliNotas').value.trim();
+
+    const existente = db.clientas.find(c => c.nombre.toLowerCase() === nombre.toLowerCase());
+    if (existente) {
+      existente.tel = tel || existente.tel;
+      existente.notas = notas;
+    } else {
+      db.clientas.push({ id: Date.now(), nombre, tel, notas, visitas: [] });
+    }
+    saveDB();
+    e.target.reset();
+    renderClientas();
+    renderDatalistClientas();
+  }
+
+  function renderDatalistClientas() {
+    document.getElementById('sugerenciaClientas').innerHTML =
+      db.clientas.map(c => `<option value="${c.nombre}"></option>`).join('');
+  }
+
+  function renderClientas() {
+    const q = document.getElementById('buscarClienta').value.toLowerCase();
+    const cont = document.getElementById('listaClientas');
+    const filtradas = db.clientas.filter(c =>
+      c.nombre.toLowerCase().includes(q) || (c.notas && c.notas.toLowerCase().includes(q))
+    );
+    if (!filtradas.length) {
+      cont.innerHTML = '<p style="color:var(--text-muted);">Sin fichas registradas aún.</p>';
+      return;
+    }
+    cont.innerHTML = filtradas.map(c => {
+      const visitas = Array.isArray(c.visitas) ? c.visitas : [];
+      const visitasHTML = visitas.length
+        ? visitas.slice(0, 5).map(v => `
+            <div class="history-row">
+              <div>
+                <strong>${v.fecha}</strong> (${v.hora}) · ${v.detalle}
+                ${v.nota ? `<br/><span style="color:var(--primary);">Fórmula/Nota: ${v.nota}</span>` : ''}
+                <br/><small style="color:var(--text-muted);">Colaboradora: ${v.estilista}</small>
+              </div>
+              <strong>Q ${Number(v.total).toFixed(2)}</strong>
+            </div>
+          `).join('')
+        : '<p style="color:var(--text-muted); margin:6px 0 0;">Aún sin visitas cobradas registradas.</p>';
+
+      return `
+        <div class="clienta-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <div><strong>${c.nombre}</strong> · <small>${c.tel || 'Sin teléfono'}</small></div>
+            <span class="badge st-ensilla">${visitas.length} visita(s)</span>
+          </div>
+          <p style="margin:6px 0 0; font-size:13px; color:var(--text-muted);">
+            <strong>Ficha base:</strong> ${c.notas || 'Sin notas técnicas'}
+          </p>
+          <div class="history-box"><strong>Últimas visitas:</strong>${visitasHTML}</div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  // --- PESTAÑA PRODUCTOS ---
+  function guardarProducto(e) {
+    e.preventDefault();
+    if (db.rolActivo !== 'duenio') return abrirModalAdmin();
+    const editId = document.getElementById('prodEditId').value;
+    const nombre = document.getElementById('prodNombre').value.trim();
+    const precio = Number(document.getElementById('prodPrecio').value);
+    const stock = Math.max(0, Number(document.getElementById('prodStock').value || 0));
+
+    if (editId) {
+      const prod = db.catalogo.find(i => i.id === Number(editId) && i.tipo === 'Producto');
+      if (prod) {
+        prod.nombre = nombre;
+        prod.precio = precio;
+        prod.stock = stock;
+      }
+    } else {
+      db.catalogo.push({ id: Date.now(), nombre, tipo: 'Producto', precio, stock, colaboradoraId: null });
+    }
+
+    saveDB();
+    cancelarEdicionProducto();
+    renderAll();
+  }
+
+  function editarProducto(id) {
+    if (db.rolActivo !== 'duenio') return abrirModalAdmin();
+    const prod = db.catalogo.find(i => i.id === id && i.tipo === 'Producto');
+    if (!prod) return;
+    document.getElementById('prodEditId').value = prod.id;
+    document.getElementById('prodNombre').value = prod.nombre;
+    document.getElementById('prodPrecio').value = prod.precio;
+    document.getElementById('prodStock').value = prod.stock ?? 0;
+    document.getElementById('tituloFormProducto').textContent = 'Modificar Producto';
+    document.getElementById('btnGuardarProducto').textContent = 'Guardar Cambios';
+    document.getElementById('btnCancelarEdicionProd').style.display = 'inline-flex';
+  }
+
+  function cancelarEdicionProducto() {
+    document.getElementById('prodEditId').value = '';
+    document.getElementById('prodNombre').value = '';
+    document.getElementById('prodPrecio').value = '';
+    document.getElementById('prodStock').value = '10';
+    document.getElementById('tituloFormProducto').textContent = 'Nuevo Producto';
+    document.getElementById('btnGuardarProducto').textContent = '+ Guardar Producto';
+    document.getElementById('btnCancelarEdicionProd').style.display = 'none';
+  }
+
+  function eliminarItemCatalogo(id) {
+    if (db.rolActivo !== 'duenio') return abrirModalAdmin();
+    const item = db.catalogo.find(i => i.id === id);
+    if (!item) return;
+    if (!confirm(`¿Eliminar "${item.nombre}"? También dejará de aparecer en Ventas.`)) return;
+    db.catalogo = db.catalogo.filter(i => i.id !== id);
+    carrito = carrito.filter(c => c.id !== id);
+    saveDB();
+    renderAll();
+  }
+
+  function renderProductos() {
+    const productos = db.catalogo.filter(i => i.tipo === 'Producto');
+    const bajos = productos.filter(p => Number(p.stock ?? 0) <= 3).length;
+    document.getElementById('badgeStockBajoProd').textContent = `${bajos} stock bajo`;
+
+    document.getElementById('tablaProductos').innerHTML = productos.map(p => {
+      const st = Number(p.stock ?? 0);
+      const cls = st <= 0 ? 'stock-out' : st <= 3 ? 'stock-low' : 'stock-ok';
+      return `
+        <tr>
+          <td><strong>${p.nombre}</strong></td>
+          <td><span class="badge ${cls}">${st} und.</span></td>
+          <td>Q ${Number(p.precio).toFixed(2)}</td>
+          <td style="white-space:nowrap;">
+            <button type="button" class="btn btn-soft btn-sm" onclick="editarProducto(${p.id})">Editar</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="eliminarItemCatalogo(${p.id})">Eliminar</button>
+          </td>
+        </tr>
+      `;
+    }).join('') || '<tr><td colspan="4" style="color:var(--text-muted);">Sin productos registrados.</td></tr>';
+  }
+
+  // --- COLABORADORAS Y SERVICIOS ---
+  function agregarColaboradora(e) {
+    e.preventDefault();
+    if (db.rolActivo !== 'duenio') return abrirModalAdmin();
+    const input = document.getElementById('nuevaColabNombre');
+    const nombre = input.value.trim();
+    if (!nombre) return;
+    const duplicada = db.colaboradoras.some(c => c.nombre.toLowerCase() === nombre.toLowerCase());
+    if (duplicada) return alert('Esa colaboradora ya está registrada.');
+
+    db.colaboradoras.push({ id: Date.now(), nombre });
+    saveDB();
+    input.value = '';
+    renderAll();
+  }
+
+  function eliminarColaboradora(id) {
+    if (db.rolActivo !== 'duenio') return abrirModalAdmin();
+    if (db.colaboradoras.length <= 1) {
+      return alert('Debe quedar al menos una colaboradora registrada.');
+    }
+    const col = db.colaboradoras.find(c => c.id === id);
+    if (!col) return;
+    if (!confirm(`¿Quitar a "${col.nombre}" de la lista de colaboradoras?`)) return;
+
+    const reemplazoId = db.colaboradoras.find(c => c.id !== id)?.id || null;
+    db.catalogo.forEach(item => {
+      if (item.tipo === 'Servicio' && Number(item.colaboradoraId) === id) {
+        item.colaboradoraId = reemplazoId;
+      }
+    });
+    db.colaboradoras = db.colaboradoras.filter(c => c.id !== id);
+    saveDB();
+    renderAll();
+  }
+
+  function renderChipsColaboradoras() {
+    const cont = document.getElementById('listaChipsColaboradoras');
+    if (!cont) return;
+    cont.innerHTML = db.colaboradoras.map(c => `
+      <span class="colab-chip">
+        <span>${c.nombre}</span>
+        ${db.colaboradoras.length > 1 ? `<button type="button" title="Eliminar" onclick="eliminarColaboradora(${c.id})">×</button>` : ''}
+      </span>
+    `).join('');
+  }
+
+  function guardarServicio(e) {
+    e.preventDefault();
+    if (db.rolActivo !== 'duenio') return abrirModalAdmin();
+    const editId = document.getElementById('servEditId').value;
+    const nombre = document.getElementById('servNombre').value.trim();
+    const precio = Number(document.getElementById('servPrecio').value);
+    const colaboradoraId = Number(document.getElementById('servColaboradora').value) || db.colaboradoras[0]?.id || null;
+
+    if (editId) {
+      const serv = db.catalogo.find(i => i.id === Number(editId) && i.tipo === 'Servicio');
+      if (serv) {
+        serv.nombre = nombre;
+        serv.precio = precio;
+        serv.colaboradoraId = colaboradoraId;
+      }
+    } else {
+      db.catalogo.push({ id: Date.now(), nombre, tipo: 'Servicio', precio, stock: null, colaboradoraId });
+    }
+
+    saveDB();
+    cancelarEdicionServicio();
+    renderAll();
+  }
+
+  function editarServicio(id) {
+    if (db.rolActivo !== 'duenio') return abrirModalAdmin();
+    const serv = db.catalogo.find(i => i.id === id && i.tipo === 'Servicio');
+    if (!serv) return;
+    document.getElementById('servEditId').value = serv.id;
+    document.getElementById('servNombre').value = serv.nombre;
+    document.getElementById('servPrecio').value = serv.precio;
+    poblarSelectColaboradoras(document.getElementById('servColaboradora'), serv.colaboradoraId);
+    document.getElementById('tituloFormServicio').textContent = 'Modificar Servicio';
+    document.getElementById('btnGuardarServicio').textContent = 'Guardar Cambios';
+    document.getElementById('btnCancelarEdicionServ').style.display = 'inline-flex';
+  }
+
+  function cancelarEdicionServicio() {
+    document.getElementById('servEditId').value = '';
+    document.getElementById('servNombre').value = '';
+    document.getElementById('servPrecio').value = '';
+    poblarSelectColaboradoras(document.getElementById('servColaboradora'), db.colaboradoras[0]?.id);
+    document.getElementById('tituloFormServicio').textContent = 'Nuevo Servicio';
+    document.getElementById('btnGuardarServicio').textContent = '+ Guardar Servicio';
+    document.getElementById('btnCancelarEdicionServ').style.display = 'none';
+  }
+
+  function renderServicios() {
+    const servicios = db.catalogo.filter(i => i.tipo === 'Servicio');
+    document.getElementById('tablaServicios').innerHTML = servicios.map(s => `
+      <tr>
+        <td><strong>${s.nombre}</strong></td>
+        <td><span class="badge st-ensilla">${obtenerNombreColaboradora(s.colaboradoraId)}</span></td>
+        <td>Q ${Number(s.precio).toFixed(2)}</td>
+        <td style="white-space:nowrap;">
+          <button type="button" class="btn btn-soft btn-sm" onclick="editarServicio(${s.id})">Editar</button>
+          <button type="button" class="btn btn-danger btn-sm" onclick="eliminarItemCatalogo(${s.id})">Eliminar</button>
+        </td>
+      </tr>
+    `).join('') || '<tr><td colspan="4" style="color:var(--text-muted);">Sin servicios registrados.</td></tr>';
+  }
+
+  // --- PESTAÑA REPORTES (POR DÍA O MES + ANULAR + WHATSAPP) ---
+  function cambiarTipoFiltroReporte() {
+    const tipo = document.getElementById('tipoFiltroReporte').value;
+    document.getElementById('fechaReporte').style.display = tipo === 'dia' ? 'inline-block' : 'none';
+    document.getElementById('mesReporte').style.display = tipo === 'mes' ? 'inline-block' : 'none';
+    renderReportes();
+  }
+
+  function obtenerDatosReporteActual() {
+    const tipo = document.getElementById('tipoFiltroReporte').value || 'dia';
+    const fechaSel = document.getElementById('fechaReporte').value || hoyISO;
+    const mesSel = document.getElementById('mesReporte').value || mesActualISO;
+
+    const ventasPeriodo = db.ventas.filter(v =>
+      tipo === 'dia' ? v.fecha === fechaSel : (v.fecha || '').startsWith(mesSel)
+    );
+    const ventasValidas = ventasPeriodo.filter(v => !v.anulada);
+
+    const totalPeriodo = ventasValidas.reduce((acc, v) => acc + Number(v.total || 0), 0);
+    const efectivoPeriodo = ventasValidas.filter(v => v.metodo === 'Efectivo').reduce((acc, v) => acc + Number(v.total || 0), 0);
+    const otrosPeriodo = totalPeriodo - efectivoPeriodo;
+    const stockBajo = db.catalogo.filter(i => i.tipo === 'Producto' && Number(i.stock ?? 0) <= 3).length;
+
+    const mapaColab = {};
+    for (const v of ventasValidas) {
+      const col = v.estilista || 'General';
+      if (!mapaColab[col]) mapaColab[col] = { tickets: 0, total: 0 };
+      mapaColab[col].tickets++;
+      mapaColab[col].total += Number(v.total || 0);
+    }
+
+    return {
+      tipo,
+      etiquetaPeriodo: tipo === 'dia' ? `Día ${fechaSel}` : `Mes ${mesSel}`,
+      ventasPeriodo,
+      ventasValidas,
+      totalPeriodo,
+      efectivoPeriodo,
+      otrosPeriodo,
+      stockBajo,
+      filasColab: Object.entries(mapaColab)
+    };
+  }
+
+  function renderReportes() {
+    const rep = obtenerDatosReporteActual();
+    document.getElementById('tituloTablaVentasReporte').textContent = `Ventas (${rep.etiquetaPeriodo})`;
+
+    document.getElementById('kpisReportes').innerHTML = `
+      <div class="kpi"><small>Total (${rep.etiquetaPeriodo})</small><div>Q ${rep.totalPeriodo.toFixed(2)}</div></div>
+      <div class="kpi"><small>Efectivo</small><div>Q ${rep.efectivoPeriodo.toFixed(2)}</div></div>
+      <div class="kpi"><small>Transferencia / Tarjeta</small><div>Q ${rep.otrosPeriodo.toFixed(2)}</div></div>
+      <div class="kpi"><small>Tickets Válidos / Stock Bajo</small><div>${rep.ventasValidas.length} · ${rep.stockBajo} bajo</div></div>
+    `;
+
+    document.getElementById('tablaReportesVentas').innerHTML = rep.ventasPeriodo.map(v => {
+      const fechaHora = rep.tipo === 'mes' ? `${v.fecha} ${v.hora}` : v.hora;
+      const estadoAccion = v.anulada
+        ? `<span class="badge stock-out">Anulada</span>`
+        : `<button type="button" class="btn btn-danger btn-sm" onclick="anularVenta(${v.id})">Anular</button>`;
+      return `
+        <tr class="${v.anulada ? 'venta-anulada' : ''}">
+          <td>${fechaHora}</td>
+          <td>${v.clienta}</td>
+          <td>${v.estilista}</td>
+          <td>${v.resumen || ''}</td>
+          <td>${v.metodo}</td>
+          <td><strong>Q ${Number(v.total).toFixed(2)}</strong></td>
+          <td style="white-space:nowrap;">${estadoAccion}</td>
+        </tr>
+      `;
+    }).join('') || '<tr><td colspan="7" style="color:var(--text-muted);">Sin ventas en el período seleccionado.</td></tr>';
+
+    document.getElementById('tablaReportesColaboradoras').innerHTML = rep.filasColab.map(([nombre, data]) => `
+      <tr>
+        <td><strong>${nombre}</strong></td>
+        <td>${data.tickets}</td>
+        <td><strong>Q ${data.total.toFixed(2)}</strong></td>
+      </tr>
+    `).join('') || '<tr><td colspan="3" style="color:var(--text-muted);">Sin datos de colaboradoras en este período.</td></tr>';
+  }
+
+  function enviarReporteWhatsApp() {
+    if (db.rolActivo !== 'duenio') return abrirModalAdmin();
+    const rep = obtenerDatosReporteActual();
+
+    let texto = `📊 *Reporte de ${db.salonName}* (${rep.etiquetaPeriodo})\n`;
+    texto += `• Total válido: *Q ${rep.totalPeriodo.toFixed(2)}*\n`;
+    texto += `• Efectivo: Q ${rep.efectivoPeriodo.toFixed(2)}\n`;
+    texto += `• Transferencia / Tarjeta: Q ${rep.otrosPeriodo.toFixed(2)}\n`;
+    texto += `• Tickets válidos: ${rep.ventasValidas.length}\n`;
+
+    if (rep.filasColab.length) {
+      texto += `\n👩‍💼 *Por Colaboradora:*\n`;
+      rep.filasColab.forEach(([nombre, data]) => {
+        texto += `- ${nombre}: ${data.tickets} ticket(s) · Q ${data.total.toFixed(2)}\n`;
+      });
+    }
+
+    if (rep.ventasValidas.length) {
+      texto += `\n🧾 *Detalle de Ventas:*\n`;
+      rep.ventasValidas.forEach(v => {
+        const refTiempo = rep.tipo === 'mes' ? `${v.fecha} ${v.hora}` : v.hora;
+        texto += `- [${refTiempo}] ${v.clienta} (${v.estilista}): ${v.resumen || ''} - Q ${Number(v.total).toFixed(2)} (${v.metodo})\n`;
+      });
+    }
+
+    const waDestino = (db.salonWhatsApp || '').replace(/\D/g, '');
+    const encoded = encodeURIComponent(texto.trim());
+    const url = waDestino ? `https://wa.me/502${waDestino}?text=${encoded}` : `https://wa.me/?text=${encoded}`;
+    window.open(url, '_blank');
+  }
+
+  function renderSelectServiciosAgenda() {
+    const sel = document.getElementById('citaServicio');
+    const servicios = db.catalogo.filter(i => i.tipo === 'Servicio');
+    const prevVal = Number(sel.value);
+    sel.innerHTML = servicios
+      .map(s => `<option value="${s.id}">${s.nombre} (Q ${s.precio})</option>`).join('');
+    if (prevVal && servicios.some(s => s.id === prevVal)) {
+      sel.value = String(prevVal);
+    }
+
+    const servActivo = servicios.find(s => s.id === Number(sel.value)) || servicios[0];
+    poblarSelectColaboradoras(document.getElementById('citaEstilista'), servActivo?.colaboradoraId);
+    poblarSelectColaboradoras(document.getElementById('posEstilista'), document.getElementById('posEstilista').value || db.colaboradoras[0]?.id);
+    if (!document.getElementById('servEditId')?.value) {
+      poblarSelectColaboradoras(document.getElementById('servColaboradora'), document.getElementById('servColaboradora').value || db.colaboradoras[0]?.id);
+    }
+  }
+
+  function renderAll() {
+    renderChipsColaboradoras();
+    renderSelectServiciosAgenda();
+    renderDatalistClientas();
+    renderCitas();
+    renderCatalogoVentas();
+    renderCarrito();
+    renderClientas();
+    renderProductos();
+    renderServicios();
+    renderReportes();
+  }
+</script>
+</body>
+</html>
