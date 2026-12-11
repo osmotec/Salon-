@@ -54,41 +54,144 @@
     .live-alert-bar.show { display: flex; }
 
     header {
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      padding: 14px 20px;
+      background: linear-gradient(180deg, #ffffff 0%, #fffafb 100%);
+      border-bottom: 1px solid #f1e4eb;
+      padding: 16px 20px;
       position: sticky;
       top: 0;
       z-index: 20;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
+      gap: 14px;
       flex-wrap: wrap;
+      box-shadow: 0 4px 18px rgba(190, 24, 93, 0.05);
     }
-    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
     .brand-logo {
-      width: 38px; height: 38px; border-radius: 10px;
-      background: var(--primary); color: #fff;
-      display: grid; place-items: center; font-weight: 700; font-size: 18px;
+      width: 46px; height: 46px; border-radius: 14px;
+      background: linear-gradient(135deg, #db2777 0%, #9d174d 100%);
+      color: #fff;
+      display: grid; place-items: center; font-weight: 800; font-size: 20px;
+      box-shadow: 0 8px 18px rgba(190, 24, 93, 0.24);
+      letter-spacing: -0.5px;
     }
-    .brand h1 { margin: 0; font-size: 18px; line-height: 1.2; }
-    .brand small { color: var(--text-muted); font-size: 12px; }
-    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .brand h1 {
+      margin: 0; font-size: 20px; line-height: 1.15;
+      font-weight: 800; letter-spacing: -0.3px; color: #0f172a;
+    }
+    .brand small {
+      display: block; color: var(--text-muted); font-size: 12.5px;
+      font-weight: 500; margin-top: 2px;
+    }
+    .header-actions {
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+    .role-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid transparent;
+    }
+    .role-pill.admin-mode {
+      background: #ecfdf5;
+      color: #047857;
+      border-color: #a7f3d0;
+    }
+    .role-pill.staff-mode {
+      background: var(--info-soft);
+      color: var(--info);
+      border-color: #bfdbfe;
+    }
+    .btn-header-soft {
+      background: #ffffff;
+      color: #334155;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+    .btn-header-soft:hover {
+      background: #fdf2f8;
+      border-color: #fbcfe8;
+      color: #9d174d;
+    }
+    .btn-header-wa {
+      background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+      color: #fff;
+      box-shadow: 0 6px 14px rgba(22, 163, 74, 0.22);
+    }
+
+    /* Menú de pestañas + Hamburguesa */
+    .nav-wrapper {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: relative;
+      z-index: 19;
+    }
+    .hamburger-bar {
+      display: none;
+      padding: 10px 16px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .hamburger-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .hamburger-btn[aria-expanded="true"] {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .current-tab-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
 
     nav {
       display: flex; gap: 8px; padding: 10px 20px;
-      background: var(--surface); border-bottom: 1px solid var(--border);
       overflow-x: auto;
     }
     .nav-btn {
       border: 1px solid var(--border); background: var(--surface);
       color: var(--text-muted); padding: 10px 15px; border-radius: 10px;
       font-weight: 600; font-size: 14px; cursor: pointer; white-space: nowrap;
-      transition: all 0.15s ease;
+      transition: all 0.15s ease; text-align: left;
     }
     .nav-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
     .nav-btn.hidden-role { display: none; }
+
+    @media (max-width: 760px) {
+      .hamburger-bar { display: flex; }
+      nav {
+        display: none;
+        flex-direction: column;
+        padding: 10px 16px 14px;
+        gap: 6px;
+        border-top: 1px solid var(--border);
+        background: var(--surface);
+        box-shadow: 0 12px 24px rgba(15, 23, 42, 0.08);
+      }
+      nav.open { display: flex; }
+      .nav-btn { width: 100%; }
+    }
 
     main { max-width: 1140px; margin: 20px auto; padding: 0 16px; }
     .section { display: none; }
@@ -129,7 +232,7 @@
     .btn-danger { background: var(--danger); color: #fff; }
     .btn-soft { background: var(--surface-soft); color: var(--text); border: 1px solid var(--border); }
     .btn-wa { background: #16a34a; color: #fff; }
-    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+    .btn-sm { padding: 7px 11px; font-size: 12.5px; border-radius: 9px; }
 
     .badge {
       padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
@@ -322,21 +425,38 @@
     </div>
 
     <div class="header-actions">
-      <span class="badge st-ensilla" id="badgeRolActual">Modo Colaboradora</span>
-      <button type="button" class="btn btn-wa btn-sm" onclick="abrirModalEnlaceCliente()">📲 Link Reserva WhatsApp</button>
-      <button type="button" class="btn btn-soft btn-sm" id="btnCambiarPin" style="display:none;" onclick="cambiarPinAdmin()">Cambiar PIN</button>
-      <button type="button" class="btn btn-soft btn-sm" id="btnPersonalizar" style="display:none;" onclick="editarNombreSalon()">Nombre salón</button>
+      <span class="role-pill staff-mode" id="badgeRolActual">Modo Colaboradora</span>
+      <button type="button" class="btn btn-header-wa btn-sm" onclick="abrirModalEnlaceCliente()">📲 Link Reserva WhatsApp</button>
+      <button type="button" class="btn btn-header-soft btn-sm" id="btnCambiarPin" style="display:none;" onclick="cambiarPinAdmin()">🔑 Cambiar PIN</button>
+      <button type="button" class="btn btn-header-soft btn-sm" id="btnPersonalizar" style="display:none;" onclick="editarNombreSalon()">✨ Nombre salón</button>
     </div>
   </header>
 
-  <nav>
-    <button class="nav-btn active" data-tab="agenda" onclick="showTab('agenda', this)">Agenda</button>
-    <button class="nav-btn" data-tab="ventas" onclick="showTab('ventas', this)">Ventas</button>
-    <button class="nav-btn" data-tab="clientas" onclick="showTab('clientas', this)">Clientas</button>
-    <button class="nav-btn hidden-role" data-tab="productos" id="navProductos" onclick="showTab('productos', this)">Productos</button>
-    <button class="nav-btn hidden-role" data-tab="servicios" id="navServicios" onclick="showTab('servicios', this)">Servicios</button>
-    <button class="nav-btn hidden-role" data-tab="reportes" id="navReportes" onclick="showTab('reportes', this)">Reportes</button>
-  </nav>
+  <div class="nav-wrapper" id="navWrapper">
+    <div class="hamburger-bar">
+      <button
+        type="button"
+        class="hamburger-btn"
+        id="btnHamburgerMenu"
+        aria-expanded="false"
+        aria-controls="mainNavMenu"
+        onclick="toggleMenuHamburguesa(event)"
+      >
+        <span>☰</span>
+        <span>Menú</span>
+      </button>
+      <span class="current-tab-label" id="currentTabLabel">Agenda</span>
+    </div>
+
+    <nav id="mainNavMenu">
+      <button class="nav-btn active" data-tab="agenda" onclick="showTab('agenda', this)">Agenda</button>
+      <button class="nav-btn" data-tab="ventas" onclick="showTab('ventas', this)">Ventas</button>
+      <button class="nav-btn" data-tab="clientas" onclick="showTab('clientas', this)">Clientas</button>
+      <button class="nav-btn hidden-role" data-tab="productos" id="navProductos" onclick="showTab('productos', this)">Productos</button>
+      <button class="nav-btn hidden-role" data-tab="servicios" id="navServicios" onclick="showTab('servicios', this)">Servicios</button>
+      <button class="nav-btn hidden-role" data-tab="reportes" id="navReportes" onclick="showTab('reportes', this)">Reportes</button>
+    </nav>
+  </div>
 
   <main>
     <!-- AGENDA -->
@@ -781,6 +901,36 @@
     localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
   }
 
+  function setMenuHamburguesaAbierto(abierto) {
+    const nav = document.getElementById('mainNavMenu');
+    const btn = document.getElementById('btnHamburgerMenu');
+    if (!nav || !btn) return;
+    nav.classList.toggle('open', abierto);
+    btn.setAttribute('aria-expanded', abierto ? 'true' : 'false');
+  }
+
+  function toggleMenuHamburguesa(event) {
+    if (event) event.stopPropagation();
+    const nav = document.getElementById('mainNavMenu');
+    if (!nav) return;
+    setMenuHamburguesaAbierto(!nav.classList.contains('open'));
+  }
+
+  document.addEventListener('click', (e) => {
+    const navWrapper = document.getElementById('navWrapper');
+    if (navWrapper && !navWrapper.contains(e.target)) {
+      setMenuHamburguesaAbierto(false);
+    }
+  });
+
+  function actualizarEtiquetaPestanaActiva(tabName) {
+    const btn = document.querySelector(`.nav-btn[data-tab="${tabName}"]`);
+    const labelEl = document.getElementById('currentTabLabel');
+    if (btn && labelEl) {
+      labelEl.textContent = btn.textContent.trim();
+    }
+  }
+
   function obtenerNombreColaboradora(id) {
     const col = db.colaboradoras.find(c => c.id === Number(id));
     if (col) return col.nombre;
@@ -911,6 +1061,7 @@
   }
 
   function abrirModalEnlaceCliente() {
+    setMenuHamburguesaAbierto(false);
     document.getElementById('inputWaSalon').value = db.salonWhatsApp || '';
     document.getElementById('inputLinkReserva').value = getBookingUrl();
     document.getElementById('btnAbrirVistaPreviaReserva').href = getBookingUrl();
@@ -970,6 +1121,7 @@
 
   // --- MODAL ADMIN ---
   function abrirModalAdmin() {
+    setMenuHamburguesaAbierto(false);
     document.getElementById('adminPinHint').textContent =
       `Ingrese PIN de Administrador (Predeterminado: ${db.adminPin || '1234'})`;
     document.getElementById('adminError').textContent = '';
@@ -1023,8 +1175,8 @@
   function aplicarRolUI() {
     const esAdmin = db.rolActivo === 'duenio';
     const badge = document.getElementById('badgeRolActual');
-    badge.textContent = esAdmin ? 'Modo Admin' : 'Modo Colaboradora';
-    badge.className = esAdmin ? 'badge st-terminado' : 'badge st-ensilla';
+    badge.textContent = esAdmin ? '✦ Modo Admin' : '● Modo Colaboradora';
+    badge.className = esAdmin ? 'role-pill admin-mode' : 'role-pill staff-mode';
 
     document.getElementById('btnCambiarPin').style.display = esAdmin ? 'inline-flex' : 'none';
     document.getElementById('btnPersonalizar').style.display = esAdmin ? 'inline-flex' : 'none';
@@ -1055,6 +1207,7 @@
   }
 
   function showTab(tab, btn) {
+    setMenuHamburguesaAbierto(false);
     if (['productos', 'servicios', 'reportes'].includes(tab) && db.rolActivo !== 'duenio') {
       abrirModalAdmin();
       return;
@@ -1062,7 +1215,9 @@
     document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
     document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
     document.getElementById('tab-' + tab).classList.add('active');
-    if (btn) btn.classList.add('active');
+    const targetBtn = btn || document.querySelector(`.nav-btn[data-tab="${tab}"]`);
+    if (targetBtn) targetBtn.classList.add('active');
+    actualizarEtiquetaPestanaActiva(tab);
     renderAll();
   }
 
